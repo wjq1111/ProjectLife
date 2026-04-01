@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一生 (A Lifetime)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <!-- Title Screen -->
+  <div id="title-screen" class="screen active">
+    <div class="title-content">
+      <h1 class="game-title">一 生</h1>
+      <p class="game-subtitle">A Lifetime</p>
+      <p class="game-tagline">不是为了赢，而是为了"活过"</p>
+      <div class="title-buttons">
+        <button id="btn-new-game" class="btn btn-primary">开始新的一生</button>
+      </div>
+    </div>
+    <div class="title-particles" id="title-particles"></div>
+  </div>
+
+  <!-- Birth Setup Screen -->
+  <div id="birth-screen" class="screen">
+    <div class="birth-content">
+      <h2>你的故事即将开始...</h2>
+      <div class="birth-options">
+        <div class="birth-section">
+          <h3>家庭背景</h3>
+          <div class="option-group" id="family-options">
+            <button class="option-btn selected" data-value="ordinary">普通家庭</button>
+            <button class="option-btn" data-value="wealthy">富裕家庭</button>
+            <button class="option-btn" data-value="poor">清贫家庭</button>
+            <button class="option-btn" data-value="single">单亲家庭</button>
+          </div>
+        </div>
+        <div class="birth-section">
+          <h3>性格倾向</h3>
+          <div class="option-group" id="personality-options">
+            <button class="option-btn selected" data-value="balanced">均衡</button>
+            <button class="option-btn" data-value="curious">好奇心强</button>
+            <button class="option-btn" data-value="social">善于社交</button>
+            <button class="option-btn" data-value="creative">富有创造力</button>
+          </div>
+        </div>
+      </div>
+      <button id="btn-start-life" class="btn btn-primary">呱呱坠地</button>
+    </div>
+  </div>
+
+  <!-- Main Game Screen -->
+  <div id="game-screen" class="screen">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <span class="age-display">🎂 <span id="age-text">0岁</span></span>
+        <span class="phase-display" id="phase-text">童年</span>
+      </div>
+      <div class="top-bar-center">
+        <div class="energy-display">
+          <span>⚡ 精力:</span>
+          <div class="energy-bar">
+            <div class="energy-fill" id="energy-fill"></div>
+          </div>
+          <span id="energy-text">3/3</span>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <span class="turn-display">📅 <span id="turn-text">第 1/80 年</span></span>
+        <button id="btn-attributes" class="btn btn-small" title="查看属性">📊</button>
+        <button id="btn-diary" class="btn btn-small" title="人生日记">📖</button>
+      </div>
+    </div>
+
+    <!-- Game Board -->
+    <div class="game-board" id="game-board">
+      <!-- Permanent Zone: Identity + Bonds -->
+      <div class="board-zone permanent-zone" id="permanent-zone">
+        <div class="zone-label">常驻区 (身份 & 羁绊)</div>
+        <div class="card-area" id="permanent-cards"></div>
+      </div>
+
+      <!-- Holding Zone: Resources + Dreams -->
+      <div class="board-zone holding-zone" id="holding-zone">
+        <div class="zone-label">持有区 (资源 & 梦想)</div>
+        <div class="card-area" id="holding-cards"></div>
+      </div>
+
+      <!-- Divider -->
+      <div class="zone-divider">
+        <span>📬 本年事件 — 拖拽到上方执行，或丢弃到下方</span>
+      </div>
+
+      <!-- Event Zone -->
+      <div class="board-zone event-zone" id="event-zone">
+        <div class="card-area" id="event-cards"></div>
+      </div>
+
+      <!-- Action Zone -->
+      <div class="action-zone">
+        <div class="discard-area" id="discard-area">
+          <span>🗑️ 放弃 / 拒绝</span>
+        </div>
+        <button id="btn-end-turn" class="btn btn-primary btn-end-turn">▶ 结束本年</button>
+      </div>
+    </div>
+
+    <!-- Status Cards floating -->
+    <div class="status-bar" id="status-bar"></div>
+  </div>
+
+  <!-- Event Choice Modal -->
+  <div id="choice-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="choice-title"></h3>
+        <p id="choice-description"></p>
+      </div>
+      <div class="modal-choices" id="choice-buttons"></div>
+    </div>
+  </div>
+
+  <!-- Attributes Panel -->
+  <div id="attributes-panel" class="panel hidden">
+    <div class="panel-content">
+      <h3>属性面板</h3>
+      <button class="panel-close" id="close-attributes">✕</button>
+      <canvas id="radar-chart" width="300" height="300"></canvas>
+      <div class="attributes-list" id="attributes-list"></div>
+      <div class="hidden-attributes" id="hidden-attributes"></div>
+    </div>
+  </div>
+
+  <!-- Diary Panel -->
+  <div id="diary-panel" class="panel hidden">
+    <div class="panel-content">
+      <h3>📖 人生日记</h3>
+      <button class="panel-close" id="close-diary">✕</button>
+      <div class="diary-entries" id="diary-entries"></div>
+    </div>
+  </div>
+
+  <!-- Life Review Screen -->
+  <div id="review-screen" class="screen">
+    <div class="review-content">
+      <h2 class="review-title">回首一生</h2>
+      <div class="review-timeline" id="review-timeline"></div>
+      <div class="review-stats" id="review-stats"></div>
+      <div class="review-tags" id="review-tags"></div>
+      <canvas id="review-radar" width="350" height="350"></canvas>
+      <div class="review-summary" id="review-summary"></div>
+      <button id="btn-new-life" class="btn btn-primary">再活一次</button>
+    </div>
+  </div>
+
+  <!-- Notification -->
+  <div id="notification" class="notification hidden"></div>
+
+  <!-- Scripts -->
+  <script src="js/utils.js"></script>
+  <script src="js/gameState.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/chains.js"></script>
+  <script src="js/dreams.js"></script>
+  <script src="js/bonds.js"></script>
+  <script src="js/attributes.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/dragDrop.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

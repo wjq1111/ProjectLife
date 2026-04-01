@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -c js/events.js)",
+      "Bash(node -c js/chains.js)",
+      "Bash(node -c js/ui.js)",
+      "Bash(node -c js/gameState.js)",
+      "Bash(node -c js/main.js)"
+    ]
+  }
+}
