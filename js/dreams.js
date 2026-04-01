@@ -117,8 +117,8 @@ const Dreams = {
     const dream = GameState.holdingCards.find(c => c.id === dreamId && c.type === 'dream');
     if (!dream) return;
 
-    GameState.holdingCards = GameState.holdingCards.filter(c => c.id !== dreamId);
-    GameState.activeDreams = GameState.activeDreams.filter(d => d.id !== dreamId);
+    GameState.holdingCards = GameState.holdingCards.filter(c => c.id !== dream.id);
+    GameState.activeDreams = GameState.activeDreams.filter(d => d.id !== dream.id);
 
     // Add regret status
     Cards.addStatus('regret_' + dream.dreamId, '遗憾', '😔',

@@ -34,9 +34,10 @@ const Cards = {
       name: eventData.name, // 可以是 string 或 function
       icon: eventData.icon || '📋',
       description: eventData.description, // 可以是 string 或 function
-      energyCost: eventData.energyCost,
+      cost: eventData.cost || eventData.energyCost || null,  // 兼容 energyCost
+      costMaxRound: eventData.costMaxRound || null,
+      currentCostRound: 0,
       choices: eventData.choices,
-      forceEvent: eventData.forceEvent || false,
       keepable: eventData.keepable || false
     };
   },
@@ -57,7 +58,8 @@ const Cards = {
   },
 
   // Create status card
-  createStatusCard(id, name, icon, description, duration, effects) {
+  // config = { costRounds: [{energy:2}, {}], costMaxRound: 5, gainPerTurn: {wealth:5} }
+  createStatusCard(id, name, icon, description, duration, config) {
     return {
       id: id + '_' + Utils.uuid(),
       statusId: id,
@@ -66,7 +68,13 @@ const Cards = {
       icon,
       description,
       duration, // undefined = permanent until removed
-      effects: effects || {}
+      // 每回合消耗/获得
+      costPerTurn: config?.costPerTurn,
+      gainPerTurn: config?.gainPerTurn,
+      // 回合数组模式
+      costRounds: config?.costRounds || null,  // [{energy:2}, {wealth:5}, {}]
+      costMaxRound: config?.costMaxRound || null, // 最大执行回合数
+      currentRound: 0  // 当前已执行回合数
     };
   },
 
@@ -93,13 +101,6 @@ const Cards = {
     if (cardData.type === 'event') {
       const displayDesc = typeof cardData.description === 'function' ? cardData.description(GameState) : cardData.description;
       html += `<div class="card-detail">${displayDesc.substring(0, 30)}...</div>`;
-      if (cardData.energyCost !== undefined) {
-        const costClass = cardData.energyCost === 0 ? 'cost-0' : '';
-        html += `<div class="card-cost ${costClass}">${cardData.energyCost === 0 ? '⚡' : cardData.energyCost}</div>`;
-      }
-      if (cardData.forceEvent) {
-        html += `<div class="card-forced">!</div>`;
-      }
     }
 
     if (cardData.type === 'identity') {
@@ -162,19 +163,20 @@ const Cards = {
     GameState.statusCards = GameState.statusCards.filter(c => c.id !== cardId);
   },
 
+  // Add status card
+  // config = { costPerTurn: {energy: 2}, gainPerTurn: {wealth: 5}, costRounds: [], costMaxRound: 5 }
+  addStatus(id, name, icon, description, duration, config) {
+    // Don't add duplicate statuses
+    if (GameState.hasStatus(id)) return null;
+    const card = this.createStatusCard(id, name, icon, description, duration, config);
+    GameState.statusCards.push(card);
+    return card;
+  },
+
   // Add resource card to holding zone
   addResource(id, name, icon, value, description) {
     const card = this.createResourceCard(id, name, icon, value, description);
     GameState.holdingCards.push(card);
-    return card;
-  },
-
-  // Add status card
-  addStatus(id, name, icon, description, duration, effects) {
-    // Don't add duplicate statuses
-    if (GameState.hasStatus(id)) return null;
-    const card = this.createStatusCard(id, name, icon, description, duration, effects);
-    GameState.statusCards.push(card);
     return card;
   }
 };

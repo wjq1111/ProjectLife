@@ -94,11 +94,16 @@ const Game = {
     // Combine all events (链条事件优先)
     GameState.eventCards = [...chainEvents, ...memoryEvents, ...drawnEvents, ...bondEvents];
 
-    // Process forced events first (0 EP cost events auto-trigger choice display)
-    const forcedZeroCost = GameState.eventCards.filter(c => c.forceEvent && c.energyCost === 0);
-    if (forcedZeroCost.length > 0) {
-      // Show forced events one by one
-      this.processForcedEvents([...forcedZeroCost]);
+    // Process auto-resolve events first (纯叙事事件，显示确认弹窗)
+    this.processAutoResolveEvents();
+
+    // Process zero-cost events (0消耗事件自动弹出选择)
+    const zeroCostEvents = GameState.eventCards.filter(c => {
+      const cost = UI.getCurrentCost(c);
+      return cost && Object.keys(cost).length === 0;
+    });
+    if (zeroCostEvents.length > 0) {
+      this.processForcedEvents([...zeroCostEvents]);
     }
 
     // Render
@@ -136,14 +141,68 @@ const Game = {
     }, 500);
   },
 
+  // Process auto-resolve events (纯叙事事件，显示确认弹窗)
+  processAutoResolveEvents() {
+    const autoResolveEvents = GameState.eventCards.filter(c => c.autoResolve);
+    if (autoResolveEvents.length === 0) return;
+
+    // 逐个处理，先处理第一个
+    const event = autoResolveEvents[0];
+
+    // 显示确认弹窗
+    UI.showAutoResolveConfirm(event, () => {
+      // 用户确认后执行
+      this.executeAutoResolveEvent(event);
+
+      // 从事件列表移除
+      GameState.eventCards = GameState.eventCards.filter(c => c.id !== event.id);
+
+      // 更新界面
+      UI.updateTopBar();
+      UI.renderBoard();
+
+      // 递归处理下一个
+      this.processAutoResolveEvents();
+    });
+  },
+
+  // 执行自动结算事件
+  executeAutoResolveEvent(event) {
+    if (event.choices && event.choices.length > 0) {
+      const choice = event.choices[0];
+      const displayName = typeof event.name === 'function' ? event.name(GameState) : event.name;
+
+      // 应用效果
+      if (choice.effects) {
+        GameState.applyEffects(choice.effects);
+      }
+
+      // 始终执行的状态/羁绊修改
+      if (choice.addStatus) {
+        const s = choice.addStatus;
+        Cards.addStatus(s.id, s.name, s.icon, s.desc, s.duration, {
+          costPerTurn: s.costPerTurn,
+          gainPerTurn: s.gainPerTurn,
+          costRounds: s.costRounds,
+          costMaxRound: s.costMaxRound
+        });
+      }
+      if (choice.modifyBond) {
+        Bonds.modifyIntimacy(choice.modifyBond.id, choice.modifyBond.intimacy);
+      }
+
+      // 添加日记
+      GameState.addDiary(`${GameState.age}岁: ${displayName} — ${choice.text}`);
+    }
+  },
+
   // End current turn
   endTurn() {
-    // Check for unresolved forced events
-    const forcedRemaining = GameState.eventCards.filter(c => c.forceEvent);
-    if (forcedRemaining.length > 0) {
-      Utils.notify('还有强制事件需要处理！', 'negative');
-      // Show the first forced event
-      UI.showEventChoice(forcedRemaining[0]);
+    // Check for unresolved events
+    if (GameState.eventCards.length > 0) {
+      Utils.notify('还有事件需要处理！', 'negative');
+      // Show the first event
+      UI.showEventChoice(GameState.eventCards[0]);
       return;
     }
 

@@ -2,6 +2,20 @@
 // Game State Manager
 // ==========================================
 
+// 资源类型枚举
+const ResourceType = {
+  ENERGY: 'energy',
+  KNOWLEDGE: 'knowledge',
+  CREATIVITY: 'creativity',
+  WEALTH: 'wealth',
+  HEALTH: 'health',
+  SOCIAL: 'social',
+  HAPPINESS: 'happiness',
+  LUCK: 'luck',
+  EXPERIENCE: 'experience',
+  FAME: 'fame'
+};
+
 const GameState = {
   // Core state
   age: 0,
@@ -176,6 +190,28 @@ const GameState = {
     }
   },
 
+  // Modify resource (通用资源修改方法，支持精力和属性)
+  modifyResource(resourceType, delta) {
+    switch (resourceType) {
+      case ResourceType.ENERGY:
+        this.energy = Utils.clamp(this.energy + delta, 0, this.maxEnergy);
+        break;
+      case ResourceType.KNOWLEDGE:
+      case ResourceType.CREATIVITY:
+      case ResourceType.WEALTH:
+      case ResourceType.HEALTH:
+      case ResourceType.SOCIAL:
+      case ResourceType.HAPPINESS:
+        this.modifyAttr(resourceType, delta);
+        break;
+      case ResourceType.LUCK:
+      case ResourceType.EXPERIENCE:
+      case ResourceType.FAME:
+        this.hidden[resourceType] = Utils.clamp(this.hidden[resourceType] + delta, 0, 100);
+        break;
+    }
+  },
+
   // Apply effects object { knowledge: 5, health: -10, ... }
   applyEffects(effects) {
     for (const [attr, val] of Object.entries(effects)) {
@@ -237,7 +273,46 @@ const GameState = {
       this.modifyAttr('health', -Utils.randInt(1, 3));
     }
 
-    // Status decay
+    // Process ongoing status effects
+    const toRemove = [];  // 记录需要移除的状态
+    this.statusCards.forEach(s => {
+      // 处理 costRounds 数组模式
+      if (s.costRounds && s.costRounds.length > 0) {
+        s.currentRound++;
+        // 检查是否超过最大执行回合
+        if (s.costMaxRound !== null && s.currentRound >= s.costMaxRound) {
+          toRemove.push(s.id);
+          return;
+        }
+        // 执行对应回合的消耗（currentRound-1 是因为从0开始）
+        const roundIndex = Math.min(s.currentRound - 1, s.costRounds.length - 1);
+        const costThisRound = s.costRounds[roundIndex];
+        if (costThisRound) {
+          for (const [resource, amount] of Object.entries(costThisRound)) {
+            this.modifyResource(resource, -amount);
+          }
+        }
+      } else {
+        // 原有 costPerTurn 模式
+        if (s.costPerTurn) {
+          for (const [resource, amount] of Object.entries(s.costPerTurn)) {
+            this.modifyResource(resource, -amount);
+          }
+        }
+      }
+
+      // 每回合获得
+      if (s.gainPerTurn) {
+        for (const [resource, amount] of Object.entries(s.gainPerTurn)) {
+          this.modifyResource(resource, amount);
+        }
+      }
+    });
+
+    // 移除到期的状态卡
+    this.statusCards = this.statusCards.filter(s => !toRemove.includes(s.id));
+
+    // Status decay (duration 倒计时)
     this.statusCards = this.statusCards.filter(s => {
       if (s.duration !== undefined) {
         s.duration--;

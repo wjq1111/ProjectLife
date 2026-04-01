@@ -84,10 +84,6 @@ const DragDrop = {
   // Handle discarding a card
   handleDiscard(card) {
     if (card.type === 'event') {
-      if (card.forceEvent) {
-        Utils.notify('强制事件不能拒绝！', 'negative');
-        return;
-      }
       UI.discardEvent(card);
     } else if (card.type === 'dream') {
       Dreams.abandon(card.id);

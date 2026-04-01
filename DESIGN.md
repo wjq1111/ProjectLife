@@ -1145,7 +1145,242 @@ Canvas 2D 绘制六轴雷达图：
 
 ---
 
-## 二十五、扩展指南
+## 二十五、人生里程碑系统
+
+### 25.1 概念定义
+
+**里程碑（Milestones）** 是人物一生中获得的永久成就/能力，记录那些标志性的"活过"的瞬间。区别于状态（Status）的临时性，里程碑一旦获得永久保留；区别于梦想（Dreams）的追求过程，里程碑是已发生的事实。
+
+典型里程碑：
+- 📚 **升学类**：小学毕业、初中毕业、高中毕业、大学毕业、获得学位
+- 🎓 **成年类**：成年（18岁）、四十不惑、五十知天命、六十耳顺、七十古稀
+- 💍 **家庭类**：结婚、成为父母、子女独立、子孙满堂
+- 💼 **职业类**：第一份工作、晋升管理岗、退休
+- 🏠 **资产类**：买房、买车
+- 🌟 **成就类**：梦想完成、跨越重大困难
+- ❤️ **关系类**：拥有挚友、拥有导师
+
+### 25.2 里程碑数据结构
+
+```javascript
+Milestones = {
+  list: [
+    {
+      id: 'graduated_college',
+      name: '大学毕业',
+      icon: '🎓',
+      category: 'education',      // education | life_stage | family | career | property | dream | special
+      description: '拿到了大学文凭',
+      yearUnlocked: null,        // null = 未解锁，数字 = 解锁时的年龄
+      // 解锁条件（三选一）
+      condition: {
+        type: 'flag',             // 'flag' | 'attribute' | 'age' | 'custom'
+        key: 'graduated',          // flag 名称
+        value: true
+      }
+    },
+    {
+      id: 'became_adult',
+      name: '成年',
+      icon: '👤',
+      category: 'life_stage',
+      description: '正式成为大人',
+      yearUnlocked: null,
+      condition: { type: 'age', value: 18 }
+    },
+    {
+      id: 'got_married',
+      name: '结婚',
+      icon: '💍',
+      category: 'family',
+      description: '与相爱之人携手',
+      yearUnlocked: null,
+      condition: { type: 'flag', key: 'married', value: true }
+    },
+    {
+      id: 'first_home',
+      name: '买房',
+      icon: '🏠',
+      category: 'property',
+      description: '有了属于自己的家',
+      yearUnlocked: null,
+      condition: { type: 'flag', key: 'own_house', value: true }
+    },
+    {
+      id: 'retired',
+      name: '退休',
+      icon: '🌅',
+      category: 'career',
+      description: '功成身退',
+      yearUnlocked: null,
+      condition: { type: 'flag', key: 'retired', value: true }
+    },
+    {
+      id: 'dream_achieved',
+      name: '梦想成真',
+      icon: '✨',
+      category: 'dream',
+      description: '完成了自己追求的梦想',
+      yearUnlocked: null,
+      condition: { type: 'custom', check: (state) => Object.keys(state.flags).some(f => f.startsWith('dream_') && f.endsWith('_complete')) }
+    },
+    {
+      id: 'healthy_longevity',
+      name: '健康长寿',
+      icon: '🧘',
+      category: 'special',
+      description: '年过七十依然身体健康',
+      yearUnlocked: null,
+      condition: { type: 'compound', checks: [
+        { type: 'age', op: '>=', value: 70 },
+        { type: 'attribute', key: 'health', op: '>=', value: 60 }
+      ]}
+    }
+    // ... 更多里程碑
+  ]
+}
+```
+
+### 25.3 UI 设计
+
+**位置**：游戏画面顶部，顶栏（TopBar）下方，永久显示
+
+**布局**：
+```
+┌─────────────────────────────────────────────────────────────┐
+│  🎂 25岁  青年  │  ⚡ 精力: ████████ 5/6  │  📅 第25/80年   │
+├─────────────────────────────────────────────────────────────┤
+│  🏆 人生成就                                                    │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐    │
+│  │🎓毕业│ │💍结婚│ │🏠买房│ │ 👤成年│ │🔒初中│ │🔒高中│  …  │
+│  │ 22岁 │ │ 26岁 │ │ 32岁 │ │ 18岁 │ │  ──  │ │  ──  │    │
+│  └──────┘ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘    │
+├─────────────────────────────────────────────────────────────┤
+│  常驻区: 身份卡 + 羁绊卡                                     │
+│  持有区: 资源卡 + 梦想卡                                     │
+│  ...                                                         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**已解锁里程碑**：
+- 图标 + 名称 + 解锁年份
+- 带金色边框和微微发光效果
+- 悬停显示描述tooltip
+
+**未解锁里程碑**：
+- 灰色半透明，显示为锁或问号 `🔒` + 名称
+- 悬停显示解锁条件提示
+
+**新解锁动画**：
+- 解锁瞬间 badge 弹出金色粒子 ✨
+- 短暂放大后回归正常大小
+- 通知提示："🏆 获得成就：大学毕业！"
+
+**滚动**：如果里程碑超过一屏，横向可滚动
+
+### 25.4 实现方案
+
+**新增文件**：`js/milestones.js`
+
+**MilestoneBadge 组件**（CSS）：
+```css
+.milestone-strip {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.6);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.milestone-badge {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 60px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.milestone-badge.locked {
+  background: rgba(0,0,0,0.05);
+  opacity: 0.5;
+}
+
+.milestone-badge.unlocked {
+  background: rgba(255, 215, 0, 0.15);
+  border: 1.5px solid rgba(255, 215, 0, 0.6);
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.2);
+}
+
+.milestone-badge.unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+.milestone-badge.newly-unlocked {
+  animation: milestoneUnlock 0.6s ease;
+}
+
+@keyframes milestoneUnlock {
+  0% { transform: scale(1.3); box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+  100% { transform: scale(1); box-shadow: 0 0 8px rgba(255, 215, 0, 0.2); }
+}
+
+.milestone-icon { font-size: 1.4rem; }
+.milestone-name { font-weight: 600; margin-top: 2px; }
+.milestone-year { font-size: 0.6rem; color: #888; }
+```
+
+**里程碑自动检查时机**：
+- 每次 `Game.endTurn()` 结束时，遍历所有未解锁里程碑，执行条件检查
+- 满足条件 → 解锁，记录 `yearUnlocked = GameState.age`，触发动画 + 通知
+
+**索引**：
+- `Milestones.get(id)` → 获取单个里程碑
+- `Milestones.checkAll(state)` → 检查所有里程碑，返回新解锁列表
+- `Milestones.getUnlocked()` → 获取已解锁里程碑
+- `Milestones.getByCategory(cat)` → 按分类获取
+
+### 25.5 全里程碑清单
+
+| ID | 名称 | 图标 | 分类 | 解锁条件 |
+|----|------|------|------|---------|
+| `elementary_school` | 小学毕业 | 🎒 | education | flag: `graduated_elementary` |
+| `middle_school` | 初中毕业 | 📕 | education | flag: `graduated_middle` |
+| `high_school` | 高中毕业 | 📗 | education | flag: `graduated_high` |
+| `college` | 大学毕业于否 | 🎓 | education | flag: `graduated_college` |
+| `adult` | 成年 | 👤 | life_stage | age >= 18 |
+| `forty` | 四十不惑 | 🧠 | life_stage | age >= 40 |
+| `fifty` | 五十知天命 | 🍂 | life_stage | age >= 50 |
+| `sixty` | 六十耳顺 | 🎋 | life_stage | age >= 60 |
+| `seventy` | 七十古稀 | 🏵️ | life_stage | age >= 70 |
+| `first_love` | 初尝爱恋 | 🌸 | family | flag: `had_first_love` |
+| `got_married` | 结婚 | 💍 | family | flag: `married` |
+| `became_parent` | 成为父母 | 👶 | family | flag: `has_child` |
+| `child_grown` | 子女独立 | 🧑 | family | flag: `child_independent` |
+| `grandchildren` | 子孙满堂 | 👨‍👩‍👧 | family | bond: `grandchild` exists |
+| `first_job` | 第一份工作 | 💼 | career | flag: `had_first_job` |
+| `promoted` | 晋升管理岗 | 📈 | career | flag: `promoted` |
+| `retired` | 退休 | 🌅 | career | flag: `retired` |
+| `first_home` | 买房 | 🏠 | property | flag: `own_house` |
+| `car_owner` | 买车 | 🚗 | property | flag: `own_car` |
+| `dream_achieved` | 梦想成真 | ✨ | dream | 任意 `dream_*_complete` flag |
+| `published_work` | 发表作品 | 📚 | dream | flag: `published` |
+| `wealth_achieved` | 财务飞跃 | 💰 | special | wealth >= 70 |
+| `healthy_longevity` | 健康长寿 | 🧘 | special | age >= 70 && health >= 60 |
+| `crossed_hardship` | 跨越苦难 | 🔥 | special | flag: `crossed_major_hardship` |
+| `mentor_figure` | 遇到导师 | 🌳 | special | bond: `mentor` exists |
+| `best_friend` | 结识挚友 | 🤝 | special | bond: `bestfriend` intimacy >= 80 |
+
+---
+
+## 二十六、扩展指南
 
 ### 新增事件
 1. 从 `eventTemplates.js` 复制对应模板

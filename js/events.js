@@ -11,14 +11,13 @@ const EventDB = {
       icon: '👦',
       description: '幼儿园里，有个小朋友主动把玩具分享给你。',
       ageRange: [3, 6],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requirements: {},
       choices: [
         { text: '开心地一起玩', effects: { social: 5, happiness: 5 }, newCards: [] },
         { text: '害羞地躲开', effects: { creativity: 3 }, newCards: [] }
-      ],
-      forceEvent: false
+      ]
     },
     {
       id: 'parents_read',
@@ -26,7 +25,8 @@ const EventDB = {
       icon: '📖',
       description: '爸爸妈妈在睡前给你讲了一个有趣的故事。',
       ageRange: [2, 6],
-      energyCost: 1,
+      cost: {energy: 0},
+      autoResolve: true,
       probability: 0.7,
       requirements: {},
       choices: [
@@ -40,7 +40,7 @@ const EventDB = {
       icon: '🐛',
       description: '花园里，你发现了一只从没见过的虫子。',
       ageRange: [3, 6],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.6,
       choices: [
         { text: '好奇地观察它', effects: { knowledge: 5, creativity: 3 }, newCards: [] },
@@ -54,9 +54,9 @@ const EventDB = {
       icon: '🏫',
       description: '妈妈牵着你的手，把你送到了幼儿园门口。你回头看着她远去的身影...',
       ageRange: [3, 4],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.9,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '大哭着不想进去', effects: { social: -3, happiness: -5 }, newCards: [] },
         { text: '勇敢地挥手告别', effects: { social: 5, happiness: 3 }, newCards: [] },
@@ -69,7 +69,7 @@ const EventDB = {
       icon: '⭐',
       description: '夜晚，你第一次注意到满天繁星，觉得它们好美好远...',
       ageRange: [4, 6],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.4,
       choices: [
         { text: '"我长大要去太空！"', effects: { creativity: 5, happiness: 5 }, newCards: [], addDream: { id: 'astronaut', name: '想当宇航员', icon: '🚀', difficulty: 95 } },
@@ -82,9 +82,9 @@ const EventDB = {
       icon: '⭐',
       description: '你画了一幅画，老师在全班面前夸奖了你。',
       ageRange: [4, 6],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '开心地笑', effects: { happiness: 8, creativity: 5 }, newCards: [] },
         { text: '害羞地低下头', effects: { creativity: 3 }, newCards: [] }
@@ -96,7 +96,7 @@ const EventDB = {
       icon: '🐕',
       description: '邻居家的小狗好可爱，你也想养一只！',
       ageRange: [4, 6],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '央求爸妈买一只', effects: { happiness: 8, social: 3 }, riskChance: 0.5, risk: { happiness: -5, desc: '爸妈说家里不方便养...' }, addDream: { id: 'pet', name: '养一只狗', icon: '🐕', difficulty: 30 } },
@@ -109,9 +109,9 @@ const EventDB = {
       icon: '🤒',
       description: '你发了高烧，妈妈整夜守在你身边。',
       ageRange: [1, 6],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.4,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '乖乖吃药', effects: { health: -5, happiness: -3 }, newCards: [] },
         { text: '在妈妈怀里哭', effects: { health: -3, social: 3 }, newCards: [] }
@@ -125,7 +125,7 @@ const EventDB = {
       icon: '📝',
       description: '考试快到了，你需要决定怎么准备。',
       ageRange: [7, 17],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.8,
       choices: [
         { text: '拼命复习', effects: { knowledge: 8, health: -3, happiness: -2 }, newCards: [] },
@@ -139,7 +139,7 @@ const EventDB = {
       icon: '🤝',
       description: '班上有个人和你特别合得来，你们越来越亲近。',
       ageRange: [8, 15],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       requirements: { social: 15 },
       choices: [
@@ -153,7 +153,7 @@ const EventDB = {
       icon: '🌟',
       description: '老师说你在某方面有特别的天赋...',
       ageRange: [8, 14],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '是绘画天赋！开始学画', effects: { creativity: 10 }, addDream: { id: 'painter', name: '成为画家', icon: '🎨', difficulty: 60 } },
@@ -167,9 +167,8 @@ const EventDB = {
       icon: '😰',
       description: '有几个同学开始欺负你，嘲笑你的样子。',
       ageRange: [8, 15],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.3,
-      forceEvent: true,
       choices: [
         { text: '告诉老师和家长', effects: { social: 3, happiness: -5 }, newCards: [] },
         { text: '忍气吞声', effects: { happiness: -10, health: -3 }, addStatus: { id: 'anxiety', name: '焦虑', icon: '😰', desc: '心里总是不安', duration: 3 } },
@@ -182,7 +181,7 @@ const EventDB = {
       icon: '🌴',
       description: '漫长的暑假，你可以做些特别的事。',
       ageRange: [10, 16],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.6,
       choices: [
         { text: '和朋友去河边探险', effects: { social: 5, health: 3, happiness: 8 }, riskChance: 0.15, risk: { health: -10, desc: '摔伤了！' }, newCards: [] },
@@ -196,7 +195,7 @@ const EventDB = {
       icon: '💗',
       description: '你在教室里注意到一个人，心跳开始加速...',
       ageRange: [14, 18],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.6,
       requirements: { social: 20 },
       choices: [
@@ -211,9 +210,8 @@ const EventDB = {
       icon: '😤',
       description: '你觉得爸妈什么都不理解你，大吵了一架。',
       ageRange: [13, 17],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       choices: [
         { text: '摔门把自己关在房间', effects: { happiness: -8 }, modifyBond: { id: 'father', intimacy: -15 }, newCards: [] },
         { text: '冷静下来道歉', effects: { social: 5, happiness: -3 }, modifyBond: { id: 'mother', intimacy: 5 }, newCards: [] },
@@ -226,7 +224,7 @@ const EventDB = {
       icon: '🏆',
       description: '学校推荐你参加一个学科竞赛。',
       ageRange: [12, 17],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.4,
       requirements: { knowledge: 30 },
       choices: [
@@ -241,7 +239,7 @@ const EventDB = {
       icon: '🌟',
       description: '你疯狂迷上了一个歌手/明星。',
       ageRange: [12, 17],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '投入大量时间追星', effects: { happiness: 10, knowledge: -3 }, newCards: [] },
@@ -255,9 +253,8 @@ const EventDB = {
       icon: '📐',
       description: '高中分科的日子到了，这是一个重要的选择。',
       ageRange: [15, 16],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.95,
-      forceEvent: true,
       choices: [
         { text: '选择理科', effects: { knowledge: 8 }, newCards: [], setFlag: 'science_track' },
         { text: '选择文科', effects: { creativity: 5, social: 5 }, newCards: [], setFlag: 'arts_track' },
@@ -272,9 +269,8 @@ const EventDB = {
       icon: '📝',
       description: '人生第一个真正的大关——高考。十年寒窗，在此一举。',
       ageRange: [18, 18],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 1.0,
-      forceEvent: true,
       // 只在没有文理分科flag时显示通用高考 (有分科flag的走链条专属高考)
       excludeFlags: ['science_track', 'arts_track', 'art_track'],
       choices: [
@@ -289,7 +285,7 @@ const EventDB = {
       icon: '🎓',
       description: '大学是一个全新的世界，充满了可能性。',
       ageRange: [19, 22],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.8,
       choices: [
         { text: '泡图书馆，努力学习', effects: { knowledge: 10, social: -3 }, newCards: [] },
@@ -304,7 +300,7 @@ const EventDB = {
       icon: '💼',
       description: '毕业了，是时候面对真实的社会。面试、加班、职场关系...',
       ageRange: [22, 25],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.9,
       choices: [
         { text: '进大公司，安稳发展', effects: { wealth: 8, knowledge: 3 }, setFlag: 'corporate', newCards: [] },
@@ -319,7 +315,7 @@ const EventDB = {
       icon: '🏠',
       description: '在大城市租了个小房间，虽然小，但这是你自己的空间。',
       ageRange: [22, 28],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       choices: [
         { text: '精心布置小窝', effects: { happiness: 5, creativity: 3, wealth: -3 }, newCards: [] },
@@ -332,7 +328,7 @@ const EventDB = {
       icon: '💕',
       description: '在某个普通的日子，你遇到了一个让你心动的人。',
       ageRange: [23, 32],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       requirements: { social: 25 },
       choices: [
@@ -347,7 +343,7 @@ const EventDB = {
       icon: '💡',
       description: '你有了一个创业的好主意，但这意味着放弃稳定的工作...',
       ageRange: [24, 35],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.4,
       requirements: { creativity: 25 },
       choices: [
@@ -362,7 +358,7 @@ const EventDB = {
       icon: '✈️',
       description: '你获得了一个出国深造/工作的机会。',
       ageRange: [22, 30],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.3,
       requirements: { knowledge: 35 },
       choices: [
@@ -376,7 +372,7 @@ const EventDB = {
       icon: '🔀',
       description: '你对现在的工作感到迷茫，也许该换个方向？',
       ageRange: [25, 35],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       choices: [
         { text: '跳槽到新领域', effects: { knowledge: 8, creativity: 5, wealth: -5 }, newCards: [] },
@@ -390,7 +386,7 @@ const EventDB = {
       icon: '📈',
       description: '朋友推荐你开始投资理财。',
       ageRange: [24, 35],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '学习投资知识', effects: { knowledge: 5, wealth: 5 }, newCards: [] },
@@ -406,7 +402,7 @@ const EventDB = {
       icon: '💒',
       description: '你和爱人决定走进婚姻殿堂。',
       ageRange: [26, 38],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.6,
       requirements: { social: 30 },
       choices: [
@@ -421,7 +417,7 @@ const EventDB = {
       icon: '🏠',
       description: '攒了好久的钱，终于可以考虑买房了。',
       ageRange: [28, 45],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.6,
       requirements: { wealth: 30 },
       choices: [
@@ -436,7 +432,7 @@ const EventDB = {
       icon: '👶',
       description: '你的孩子出生了！看着那张小脸，你感到前所未有的幸福和责任。',
       ageRange: [27, 40],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.5,
       choices: [
         { text: '全心投入育儿', effects: { happiness: 15, social: 5 }, setFlag: 'has_child', addBond: { id: 'child', name: '孩子', icon: '👶', intimacy: 90 } },
@@ -449,7 +445,7 @@ const EventDB = {
       icon: '📈',
       description: '领导提出要提拔你，但这意味着更多的加班和出差。',
       ageRange: [30, 48],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       requirements: { knowledge: 35 },
       choices: [
@@ -463,9 +459,8 @@ const EventDB = {
       icon: '😟',
       description: '某天清晨醒来，你突然开始质疑这一切是否有意义...',
       ageRange: [38, 48],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       choices: [
         { text: '重新审视人生，做出改变', effects: { creativity: 8, happiness: -5 }, newCards: [] },
         { text: '和家人/朋友倾诉', effects: { social: 5, happiness: 3 }, newCards: [] },
@@ -479,9 +474,8 @@ const EventDB = {
       icon: '👴',
       description: '回家看望父母时，你突然发现他们的头发全白了...',
       ageRange: [35, 50],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
       choices: [
         { text: '多花时间陪伴', effects: { happiness: 5, social: 5 }, modifyBond: { id: 'mother', intimacy: 10 }, newCards: [] },
         { text: '给他们更好的生活条件', effects: { wealth: -10, happiness: 3 }, newCards: [] },
@@ -494,7 +488,7 @@ const EventDB = {
       icon: '💔',
       description: '和爱人因为一些事产生了很大的分歧...',
       ageRange: [32, 48],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.4,
       choices: [
         { text: '坦诚沟通，一起解决', effects: { social: 5, happiness: 5 }, modifyBond: { id: 'lover', intimacy: 10 }, newCards: [] },
@@ -508,9 +502,8 @@ const EventDB = {
       icon: '📉',
       description: '公司大规模裁员，你的名字赫然在列...',
       ageRange: [30, 50],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.3,
-      forceEvent: true,
       choices: [
         { text: '振作起来找新工作', effects: { happiness: -8, wealth: -5 }, newCards: [] },
         { text: '借此机会创业', effects: { creativity: 10, wealth: -10 }, riskChance: 0.4, risk: { wealth: -15, desc: '创业也不顺利...' }, successEffects: { wealth: 15, fame: 5 }, newCards: [] },
@@ -523,7 +516,7 @@ const EventDB = {
       icon: '🎒',
       description: '孩子慢慢长大了，有了自己的想法和世界。',
       ageRange: [35, 50],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '尊重孩子的选择', effects: { social: 5, happiness: 5 }, modifyBond: { id: 'child', intimacy: 10 }, newCards: [] },
@@ -537,7 +530,7 @@ const EventDB = {
       icon: '📝',
       description: '你一直觉得自己有个故事想讲给世界听...',
       ageRange: [30, 60],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.3,
       requirements: { creativity: 30 },
       choices: [
@@ -553,9 +546,9 @@ const EventDB = {
       icon: '🏥',
       description: '今年的体检报告上多了几个异常指标...',
       ageRange: [50, 70],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '认真调养身体', effects: { health: 5, wealth: -5 }, newCards: [] },
         { text: '不以为意', effects: { health: -10 }, riskChance: 0.3, risk: { health: -20, desc: '小问题拖成了大问题...' }, addStatus: { id: 'serious_illness', name: '重疾', icon: '🏥', desc: '身体出了大问题', duration: 5 } },
@@ -568,9 +561,8 @@ const EventDB = {
       icon: '🕊️',
       description: '孩子要去远方上大学/工作了。你看着空荡荡的房间...',
       ageRange: [50, 58],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
       choices: [
         { text: '祝福孩子，重新安排自己的生活', effects: { happiness: 5, creativity: 5 }, newCards: [] },
         { text: '不舍，经常打电话', effects: { social: 3, happiness: -3 }, modifyBond: { id: 'child', intimacy: 5 }, newCards: [] },
@@ -583,7 +575,7 @@ const EventDB = {
       icon: '🌅',
       description: '退休的日子越来越近了，你开始思考退休后的生活...',
       ageRange: [55, 62],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.7,
       choices: [
         { text: '提前退休，享受生活', effects: { happiness: 10, wealth: -5 }, setFlag: 'early_retire', newCards: [] },
@@ -597,7 +589,7 @@ const EventDB = {
       icon: '🌟',
       description: '整理旧物时，你发现了年轻时画的画/写的文字/收藏的物品...',
       ageRange: [50, 65],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       choices: [
         { text: '重新拾起这个爱好', effects: { happiness: 10, creativity: 8 }, newCards: [] },
@@ -611,9 +603,9 @@ const EventDB = {
       icon: '🕯️',
       description: '你接到了一个电话，心沉到了谷底...',
       ageRange: [45, 65],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.4,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '陪伴最后一程', effects: { happiness: -15, social: 5 }, removeBond: 'father', newCards: [] },
         { text: '坚强面对', effects: { happiness: -10 }, removeBond: 'mother', newCards: [] }
@@ -625,7 +617,7 @@ const EventDB = {
       icon: '🗺️',
       description: '你想去一个一直想去但从没去过的地方。',
       ageRange: [50, 70],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       requirements: { wealth: 20 },
       choices: [
@@ -641,7 +633,7 @@ const EventDB = {
       icon: '🌅',
       description: '退休了，每天的时间都是自己的。',
       ageRange: [65, 70],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       choices: [
         { text: '学习新东西', effects: { knowledge: 5, happiness: 8, creativity: 5 }, newCards: [] },
@@ -656,7 +648,7 @@ const EventDB = {
       icon: '🤝',
       description: '多年不见的老朋友联系上了你...',
       ageRange: [60, 78],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.4,
       choices: [
         { text: '约出来叙旧', effects: { happiness: 12, social: 8 }, newCards: [] },
@@ -669,9 +661,9 @@ const EventDB = {
       icon: '🩺',
       description: '你发现自己的身体不如从前了，有些事力不从心。',
       ageRange: [65, 80],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '坦然接受，量力而行', effects: { health: -5, happiness: 3 }, newCards: [] },
         { text: '积极锻炼对抗', effects: { health: -2, happiness: 5 }, newCards: [] },
@@ -684,7 +676,7 @@ const EventDB = {
       icon: '🌳',
       description: '坐在公园的长椅上，你回想起这一路走来的点点滴滴...',
       ageRange: [68, 80],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.6,
       choices: [
         { text: '把人生经验写下来', effects: { creativity: 8, knowledge: 5, happiness: 8 }, addDream: { id: 'memoir', name: '写回忆录', icon: '📖', difficulty: 40 } },
@@ -698,7 +690,7 @@ const EventDB = {
       icon: '🎁',
       description: '你想为这个世界留下些什么...',
       ageRange: [70, 80],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       choices: [
         { text: '资助年轻人', effects: { wealth: -10, social: 10, happiness: 10, fame: 5 }, newCards: [] },
@@ -712,9 +704,9 @@ const EventDB = {
       icon: '👶',
       description: '你当爷爷/奶奶了！看着小小的生命，仿佛看到了新的开始。',
       ageRange: [55, 70],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '开心得合不拢嘴', effects: { happiness: 15, social: 5 }, addBond: { id: 'grandchild', name: '孙子/孙女', icon: '👶', intimacy: 80 } },
         { text: '帮忙带孩子', effects: { happiness: 10, health: -3, social: 5 }, addBond: { id: 'grandchild', name: '孙子/孙女', icon: '👶', intimacy: 85 } }
@@ -726,9 +718,9 @@ const EventDB = {
       icon: '☮️',
       description: '你感到一种从未有过的平静和满足。',
       ageRange: [72, 80],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '感恩一切', effects: { happiness: 15 }, newCards: [] },
         { text: '还有些遗憾', effects: { happiness: 5, creativity: 5 }, newCards: [] }
@@ -742,9 +734,9 @@ const EventDB = {
       icon: '💰',
       description: '你意外得到了一笔钱。',
       ageRange: [18, 70],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.15,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '存起来', effects: { wealth: 10 }, newCards: [] },
         { text: '犒劳自己', effects: { happiness: 8, wealth: 3 }, newCards: [] },
@@ -757,9 +749,9 @@ const EventDB = {
       icon: '💡',
       description: '某个瞬间，你脑海中闪过一个绝妙的想法！',
       ageRange: [10, 70],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.2,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '立刻记下来并行动', effects: { creativity: 10, happiness: 5 }, addStatus: { id: 'inspiration', name: '灵感迸发', icon: '💡', desc: '思如泉涌！', duration: 1 } },
         { text: '想想就算了', effects: { creativity: 2 }, newCards: [] }
@@ -771,7 +763,7 @@ const EventDB = {
       icon: '📚',
       description: '你读到了一本改变你想法的好书。',
       ageRange: [10, 80],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.4,
       choices: [
         { text: '反复品读', effects: { knowledge: 8, creativity: 3 }, newCards: [] },
@@ -785,7 +777,7 @@ const EventDB = {
       icon: '🤲',
       description: '有机会参加志愿服务活动。',
       ageRange: [15, 75],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.3,
       choices: [
         { text: '参加！', effects: { social: 8, happiness: 5, fame: 2 }, newCards: [] },
@@ -798,9 +790,9 @@ const EventDB = {
       icon: '🌊',
       description: '一场自然灾害影响了你的生活...',
       ageRange: [5, 80],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.1,
-      forceEvent: true,
+      autoResolve: true,
       choices: [
         { text: '互帮互助，共渡难关', effects: { wealth: -8, social: 10, happiness: -5 }, newCards: [] },
         { text: '尽力保护家人', effects: { wealth: -5, health: -5, social: 5 }, newCards: [] }
@@ -812,7 +804,7 @@ const EventDB = {
       icon: '🐱',
       description: '你开始养了一只可爱的小动物。',
       ageRange: [20, 70],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.3,
       choices: [
         { text: '精心照顾', effects: { happiness: 8, social: 3, wealth: -3 }, addBond: { id: 'pet', name: '宠物', icon: '🐱', intimacy: 70 } },
@@ -825,7 +817,7 @@ const EventDB = {
       icon: '🎯',
       description: '你有机会学习一项新技能。',
       ageRange: [15, 65],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.4,
       choices: [
         { text: '认真学习', effects: { knowledge: 8, creativity: 5 }, newCards: [] },
@@ -839,7 +831,7 @@ const EventDB = {
       icon: '🎵',
       description: '你去听了一场美妙的音乐会。',
       ageRange: [12, 75],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.3,
       choices: [
         { text: '深受感动', effects: { happiness: 8, creativity: 8 }, addDream: { id: 'musician', name: '学一门乐器', icon: '🎵', difficulty: 50 } },
@@ -856,9 +848,8 @@ const EventDB = {
       icon: '🔬',
       description: '选了理科的你，面对着数理化的终极考验。公式和定理在脑海中飞速旋转...',
       ageRange: [17, 19],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 1.0,
-      forceEvent: true,
       requireFlags: ['science_track'],
       choices: [
         { text: '超常发挥，数理化全优！', effects: { knowledge: 15, happiness: 15 }, requirements: { knowledge: 45 }, setFlag: 'good_university', addResource: { id: 'diploma_good', name: '重点理工大学', icon: '🎓', value: '985理工' } },
@@ -873,9 +864,8 @@ const EventDB = {
       icon: '📜',
       description: '选了文科的你，面对着政史地的终极考验。笔下流淌着积累的文字与思考...',
       ageRange: [17, 19],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 1.0,
-      forceEvent: true,
       requireFlags: ['arts_track'],
       choices: [
         { text: '文采斐然，一鸣惊人！', effects: { knowledge: 12, creativity: 8, happiness: 15 }, requirements: { knowledge: 40 }, setFlag: 'good_university', addResource: { id: 'diploma_good', name: '名牌文科大学', icon: '🎓', value: '985文科' } },
@@ -890,9 +880,8 @@ const EventDB = {
       icon: '🎨',
       description: '选择了艺术方向的你，要经历艺考和文化课的双重考验。背着画板/乐器奔波在各个考场之间...',
       ageRange: [17, 19],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 1.0,
-      forceEvent: true,
       requireFlags: ['art_track'],
       choices: [
         { text: '艺考出色，进入顶尖艺术院校', effects: { creativity: 15, happiness: 15 }, requirements: { creativity: 35 }, setFlag: 'art_school', setFlags: ['good_university', 'art_school'], addResource: { id: 'diploma_art', name: '艺术院校', icon: '🎓', value: '顶尖艺校' } },
@@ -907,7 +896,7 @@ const EventDB = {
       icon: '🔬',
       description: '教授邀请你加入他的研究团队，这是大多数同学梦寐以求的机会。',
       ageRange: [19, 23],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.8,
       requireFlags: ['good_university'],
       choices: [
@@ -922,7 +911,7 @@ const EventDB = {
       icon: '🏅',
       description: '凭借优异的成绩，你获得了竞争国家奖学金的机会。',
       ageRange: [19, 23],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['good_university'],
       choices: [
@@ -936,7 +925,7 @@ const EventDB = {
       icon: '🏫',
       description: '大学生活没有想象中那么精彩，但也有自己的乐趣。',
       ageRange: [19, 23],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['normal_university'],
       excludeFlags: ['good_university'],
@@ -952,7 +941,7 @@ const EventDB = {
       icon: '🍔',
       description: '为了减轻家里负担，你开始在课余时间打工。',
       ageRange: [19, 23],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       requireFlags: ['normal_university'],
       choices: [
@@ -967,9 +956,8 @@ const EventDB = {
       icon: '🏭',
       description: '没有学历，你跟着老乡来到工厂。流水线上的日子，机械而漫长。',
       ageRange: [16, 22],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.9,
-      forceEvent: true,
       requireFlags: ['no_college'],
       choices: [
         { text: '埋头苦干，努力存钱', effects: { wealth: 10, health: -5, happiness: -5 }, setFlag: 'factory_worker', newCards: [] },
@@ -983,7 +971,7 @@ const EventDB = {
       icon: '💻',
       description: '虽然没上大学，但你在网上发现了大量免费的学习资源。',
       ageRange: [16, 22],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.8,
       requireFlags: ['no_college'],
       choices: [
@@ -998,7 +986,7 @@ const EventDB = {
       icon: '📄',
       description: '研究生的论文deadline越来越近，导师的要求越来越高...',
       ageRange: [23, 28],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.8,
       requireFlags: ['graduate_study'],
       choices: [
@@ -1013,7 +1001,7 @@ const EventDB = {
       icon: '🌐',
       description: '你的研究引起了学术界的注意，获得了参加国际学术会议的邀请。',
       ageRange: [23, 30],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.7,
       requireFlags: ['graduate_study'],
       requirements: { knowledge: 45 },
@@ -1035,7 +1023,7 @@ const EventDB = {
         return '职场上的人际关系让你感到复杂...';
       },
       ageRange: [26, 45],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.7,
       requireFlags: ['corporate'],
       choices: [
@@ -1050,7 +1038,7 @@ const EventDB = {
       icon: '📊',
       description: '公司的晋升通道打开了，你有机会升到管理层。但竞争者不少...',
       ageRange: [28, 48],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.6,
       requireFlags: ['corporate'],
       choices: [
@@ -1068,9 +1056,8 @@ const EventDB = {
         return '连续几个月的高强度加班，你感觉自己快要被掏空了...';
       },
       ageRange: [26, 45],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
       requireFlags: ['corporate'],
       choices: [
         { text: '咬牙坚持', effects: { wealth: 8, health: -10, happiness: -8 }, setFlag: 'health_neglect', addStatus: { id: 'burnout', name: '过劳', icon: '😩', desc: '身心俱疲', duration: 3 } },
@@ -1084,7 +1071,7 @@ const EventDB = {
       icon: '🏛️',
       description: '公务员的生活稳定而规律。朝九晚五，旱涝保收。但你偶尔会望着窗外发呆...',
       ageRange: [26, 50],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.6,
       requireFlags: ['civil_servant'],
       choices: [
@@ -1099,9 +1086,8 @@ const EventDB = {
       icon: '⚖️',
       description: '一个"朋友"带着礼品来找你办事，暗示事成之后会有感谢...',
       ageRange: [28, 50],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       requireFlags: ['civil_servant'],
       choices: [
         { text: '坚决拒绝', effects: { happiness: 5, social: -3 }, setFlag: 'civil_clean', newCards: [] },
@@ -1115,7 +1101,7 @@ const EventDB = {
       icon: '📺',
       description: '你创业成功的故事引起了媒体的关注，一家知名媒体想来采访你。',
       ageRange: [26, 50],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['startup_success'],
       choices: [
@@ -1129,7 +1115,7 @@ const EventDB = {
       icon: '🚀',
       description: '第一次创业成功后，你又有了新的想法。这次规模更大、风险也更高...',
       ageRange: [28, 50],
-      energyCost: 3,
+      cost: {energy: 3},
       probability: 0.7,
       requireFlags: ['startup_success'],
       choices: [
@@ -1144,9 +1130,8 @@ const EventDB = {
       icon: '💸',
       description: '创业失败的后遗症来了。催债电话不断，信用卡逾期，夜里辗转难眠...',
       ageRange: [24, 45],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.9,
-      forceEvent: true,
       requireFlags: ['startup_fail'],
       choices: [
         { text: '咬牙还债，打三份工', effects: { wealth: -5, health: -8, happiness: -10 }, setFlag: 'debt_struggling', newCards: [] },
@@ -1161,7 +1146,7 @@ const EventDB = {
       icon: '🌱',
       description: '经历了创业失败的痛苦，你在一个清晨突然想通了一些事...',
       ageRange: [25, 48],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       requireFlags: ['startup_fail'],
       minExperience: 20,
@@ -1177,7 +1162,7 @@ const EventDB = {
       icon: '🏭',
       description: '在工厂干了几年，因为踏实肯干，领导提议让你当车间主任。',
       ageRange: [20, 35],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       requireFlags: ['factory_worker'],
       choices: [
@@ -1194,7 +1179,7 @@ const EventDB = {
         return '凭借多年积累的经验，你在行业里渐渐有了名气。';
       },
       ageRange: [22, 35],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.6,
       requireFlags: ['self_learner'],
       choices: [
@@ -1212,7 +1197,7 @@ const EventDB = {
       icon: '💑',
       description: '结婚后的日子，从浪漫归于平淡，但又有了新的甜蜜...',
       ageRange: [24, 40],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['married'],
       requireBonds: ['lover'],
@@ -1228,9 +1213,8 @@ const EventDB = {
       icon: '👶',
       description: '双方父母开始频繁暗示："什么时候要孩子呀？"过年回家更是无处可逃...',
       ageRange: [26, 40],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['married'],
       excludeFlags: ['has_child'],
       choices: [
@@ -1245,7 +1229,7 @@ const EventDB = {
       icon: '💔',
       description: '结婚多年，激情消退，生活变成了例行公事。你们已经很久没有认真聊天了...',
       ageRange: [32, 50],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       requireFlags: ['married'],
       requireBonds: ['lover'],
@@ -1262,7 +1246,7 @@ const EventDB = {
       icon: '🌊',
       description: '离婚后，你重新拥有了完全属于自己的生活。空荡荡的房间，有时自由，有时孤独...',
       ageRange: [28, 55],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['divorced'],
       excludeBonds: ['lover'],
@@ -1278,7 +1262,7 @@ const EventDB = {
       icon: '🌸',
       description: '你以为不会再心动了，但在一个普通的午后，有个人的笑容让你重新相信了爱情...',
       ageRange: [30, 60],
-      energyCost: 2,
+      cost: {energy: 2},
       probability: 0.5,
       requireFlags: ['divorced'],
       excludeBonds: ['lover'],
@@ -1294,7 +1278,7 @@ const EventDB = {
       icon: '👵',
       description: '和伴侣的父母之间，总有些说不清道不明的微妙关系...',
       ageRange: [27, 50],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       requireFlags: ['married'],
       choices: [
@@ -1309,9 +1293,8 @@ const EventDB = {
       icon: '🤝',
       description: '年纪大了，两个人坐在一起，不说话也觉得很安心。',
       ageRange: [60, 78],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       requireFlags: ['married'],
       requireBonds: ['lover'],
       excludeFlags: ['divorced'],
@@ -1330,9 +1313,8 @@ const EventDB = {
       icon: '👶',
       description: '有一天，孩子突然喊出了第一声"爸爸"/"妈妈"。你激动得差点哭了。',
       ageRange: [28, 45],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.8,
-      forceEvent: true,
       requireFlags: ['has_child'],
       requireBonds: ['child'],
       choices: [
@@ -1346,7 +1328,7 @@ const EventDB = {
       icon: '🤔',
       description: '关于孩子的教育，你和伴侣的意见完全不同。一个要鸡娃，一个要快乐教育...',
       ageRange: [30, 48],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.6,
       requireFlags: ['has_child'],
       choices: [
@@ -1362,9 +1344,8 @@ const EventDB = {
       icon: '😤',
       description: '孩子开始顶嘴、关门、不愿意和你说话。你突然理解了当年你的父母...',
       ageRange: [40, 55],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['has_child'],
       requireBonds: ['child'],
       choices: [
@@ -1380,9 +1361,8 @@ const EventDB = {
       icon: '📝',
       description: '轮到你的孩子走进高考考场了。你在校门外等待，手心全是汗...',
       ageRange: [45, 58],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['has_child'],
       requireBonds: ['child'],
       choices: [
@@ -1397,9 +1377,8 @@ const EventDB = {
       icon: '💒',
       description: '孩子要结婚了。看着台上的他/她，你既开心又不舍...',
       ageRange: [50, 65],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
       requireFlags: ['has_child'],
       requireBonds: ['child'],
       choices: [
@@ -1414,7 +1393,7 @@ const EventDB = {
       icon: '😟',
       description: '孩子毕业了，工作的事让你操碎了心...',
       ageRange: [45, 60],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.5,
       requireFlags: ['has_child'],
       choices: [
@@ -1430,9 +1409,8 @@ const EventDB = {
       icon: '⚖️',
       description: '父母病了需要人照顾，但你的工作也正在关键期。两边都放不下...',
       ageRange: [35, 55],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['parent_sick'],
       choices: [
         { text: '请假回去照顾', effects: { wealth: -10, social: 5, happiness: -5 }, modifyBond: { id: 'mother', intimacy: 15 }, newCards: [] },
@@ -1447,9 +1425,8 @@ const EventDB = {
       icon: '🕯️',
       description: '病床前，父亲/母亲握着你的手，用尽最后的力气微笑了一下...',
       ageRange: [40, 65],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.6,
-      forceEvent: true,
       requireFlags: ['parent_sick'],
       choices: [
         { text: '紧紧握住那只手', effects: { happiness: -15, social: 5 }, removeBond: 'father', newCards: [] },
@@ -1463,7 +1440,7 @@ const EventDB = {
       icon: '💪',
       description: '从小的清贫让你比同龄人更早成熟。你暗暗发誓要改变命运...',
       ageRange: [12, 25],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.7,
       requireFlags: ['poor_family_origin'],
       choices: [
@@ -1478,9 +1455,8 @@ const EventDB = {
       icon: '😞',
       description: '在同学们谈论旅游、名牌、零花钱的时候，你总是默默地低下头...',
       ageRange: [10, 22],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       requireFlags: ['poor_family_origin'],
       choices: [
         { text: '化自卑为力量', effects: { knowledge: 5, creativity: 3 }, newCards: [] },
@@ -1498,9 +1474,8 @@ const EventDB = {
       icon: '🏥',
       description: '年轻时不注意身体的后果来了。医生表情凝重地看着你的体检报告...',
       ageRange: [38, 55],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.8,
-      forceEvent: true,
       requireFlags: ['health_neglect'],
       excludeStatus: ['serious_illness'],
       choices: [
@@ -1515,9 +1490,8 @@ const EventDB = {
       icon: '🌳',
       description: '多年坚持锻炼和健康饮食的你，身体状态比同龄人好很多。',
       ageRange: [55, 75],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['health_conscious'],
       choices: [
         { text: '带着好身体继续做想做的事', effects: { health: 10, happiness: 10 }, newCards: [] },
@@ -1531,9 +1505,8 @@ const EventDB = {
       icon: '🏥',
       description: '尽管治疗了，病情还是在恶化。医生说需要住院...',
       ageRange: [40, 75],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.7,
-      forceEvent: true,
       requireFlags: ['serious_illness_diagnosed'],
       choices: [
         { text: '积极治疗，不放弃', effects: { health: -10, wealth: -15, happiness: -5 }, riskChance: 0.3, risk: { health: -15, desc: '治疗效果不好...' }, successEffects: { health: 10, happiness: 5 } },
@@ -1547,9 +1520,8 @@ const EventDB = {
       icon: '🌈',
       description: '经过漫长的治疗，你的病情奇迹般地好转了。劫后余生，你对生命有了全新的理解。',
       ageRange: [40, 75],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.4,
-      forceEvent: true,
       requireFlags: ['serious_illness_diagnosed'],
       choices: [
         { text: '珍惜每一天', effects: { health: 10, happiness: 15 }, setFlag: 'health_conscious', newCards: [] },
@@ -1562,7 +1534,7 @@ const EventDB = {
       icon: '🏃',
       description: '你已经坚持跑步/健身好几年了，身体越来越好。',
       ageRange: [25, 60],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.4,
       excludeStatus: ['serious_illness'],
       excludeFlags: ['health_neglect'],
@@ -1581,7 +1553,7 @@ const EventDB = {
       icon: '🖼️',
       description: '你的个人画展终于开幕了！多年的坚持，终于等来了这一天。',
       ageRange: [20, 70],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.9,
       requireFlags: ['dream_painter_complete'],
       choices: [
@@ -1596,7 +1568,7 @@ const EventDB = {
       icon: '📚',
       description: '你的书出版了！看着读者排队等你签名的长龙，你觉得一切都值了。',
       ageRange: [25, 75],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.9,
       requireFlags: ['dream_write_book_complete'],
       choices: [
@@ -1611,7 +1583,7 @@ const EventDB = {
       icon: '🏢',
       description: '从小小的创业梦想到如今的商业版图，你成了行业内的传奇人物。',
       ageRange: [30, 60],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['dream_entrepreneur_complete'],
       choices: [
@@ -1626,7 +1598,7 @@ const EventDB = {
       icon: '🎵',
       description: '学了这么久的乐器，你终于站上了舞台。灯光亮起的那一刻，心跳到了嗓子眼...',
       ageRange: [15, 70],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.8,
       requireFlags: ['dream_musician_complete'],
       choices: [
@@ -1647,7 +1619,7 @@ const EventDB = {
         return '追梦的路上遇到了挫折...';
       },
       ageRange: [15, 65],
-      energyCost: 1,
+      cost: {energy: 1},
       probability: 0.3,
       choices: [
         { text: '咬牙坚持', effects: { happiness: -5, creativity: 5 }, newCards: [] },
@@ -1661,9 +1633,8 @@ const EventDB = {
       icon: '🚀',
       description: '一个偶然的机会，让你离梦想更近了一大步！',
       ageRange: [15, 65],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.2,
-      forceEvent: true,
       choices: [
         { text: '抓住机会全力以赴！', effects: { happiness: 10, creativity: 8, knowledge: 5 }, newCards: [] },
         { text: '稳步推进', effects: { happiness: 5, creativity: 5 }, newCards: [] }
@@ -1679,9 +1650,8 @@ const EventDB = {
         return '小时候你曾经仰望星空，幻想去太空。如今回想起来，那份纯真的梦想让你微笑...';
       },
       ageRange: [60, 78],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.4,
-      forceEvent: true,
       choices: [
         { text: '梦想不一定要实现才有意义', effects: { happiness: 12, creativity: 5 }, newCards: [] },
         { text: '有些遗憾', effects: { happiness: 3 }, addStatus: { id: 'childhood_nostalgia', name: '童心', icon: '⭐', desc: '想起了小时候', duration: 2 } }
@@ -1702,9 +1672,8 @@ const EventDB = {
         return '回忆起了年少的时光，那时候的日子简单而纯粹...';
       },
       ageRange: [62, 78],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       choices: [
         { text: '那时候真好啊', effects: { happiness: 8, creativity: 3 }, newCards: [] },
         { text: '现在也不差', effects: { happiness: 10 }, newCards: [] },
@@ -1724,9 +1693,8 @@ const EventDB = {
         return '回望自己的工作生涯，有得有失，但总算没有虚度...';
       },
       ageRange: [63, 78],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       choices: [
         { text: '值了', effects: { happiness: 10 }, newCards: [] },
         { text: '有些遗憾...', effects: { happiness: 3, creativity: 5 }, newCards: [] },
@@ -1744,9 +1712,8 @@ const EventDB = {
         return '回想起年轻时的感情故事，嘴角不由得上扬...';
       },
       ageRange: [64, 78],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       choices: [
         { text: '爱过就不后悔', effects: { happiness: 12 }, newCards: [] },
         { text: '最美不过夕阳红', effects: { happiness: 8, social: 5 }, showIf: { bond: 'lover' }, modifyBond: { id: 'lover', intimacy: 10 }, newCards: [] },
@@ -1759,9 +1726,8 @@ const EventDB = {
       icon: '🙏',
       description: '回顾这一生，你突然对很多人、很多事心怀感激。那些帮助过你的人，那些给你温暖的瞬间...',
       ageRange: [65, 80],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.4,
-      forceEvent: true,
       minExperience: 50,
       choices: [
         { text: '给每个重要的人打个电话', effects: { happiness: 15, social: 10 }, newCards: [] },
@@ -1783,9 +1749,8 @@ const EventDB = {
         return '一生不长，有遗憾也有收获。你学会了和自己和解。';
       },
       ageRange: [70, 80],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       minExperience: 60,
       choices: [
         { text: '人生无悔', effects: { happiness: 15 }, newCards: [] },
@@ -1801,9 +1766,8 @@ const EventDB = {
       icon: '🏥',
       description: '父亲/母亲的身体越来越差了，最近经常跑医院...',
       ageRange: [35, 55],
-      energyCost: 0,
+      cost: {energy: 0},
       probability: 0.5,
-      forceEvent: true,
       requireBonds: ['mother'],
       excludeFlags: ['parent_sick'],
       choices: [
@@ -1898,22 +1862,16 @@ const EventDB = {
     const available = this.getAvailableEvents(age);
     const drawCount = GameState.getDrawCount();
 
-    // Separate forced and optional events
-    const forced = available.filter(e => e.forceEvent && Utils.rand() < e.probability);
-    const optional = available.filter(e => !e.forceEvent);
-
-    // Weight by probability
-    const weighted = optional.filter(e => Utils.rand() < e.probability);
-    const selected = Utils.randPickN(weighted, drawCount - forced.length);
-
-    const allEvents = [...forced, ...selected];
+    // 按概率筛选事件
+    const filtered = available.filter(e => Utils.rand() < e.probability);
+    const selected = Utils.randPickN(filtered, drawCount);
 
     // Mark used
-    allEvents.forEach(e => {
+    selected.forEach(e => {
       if (!e.repeatable) GameState.usedEvents.add(e.id);
     });
 
-    return allEvents.map(e => this.createDynamicEventCard(e));
+    return selected.map(e => this.createDynamicEventCard(e));
   },
 
   // 创建支持动态文本的事件卡片

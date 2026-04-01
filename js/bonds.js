@@ -160,8 +160,8 @@ const Bonds = {
           name: '妈妈打来电话',
           icon: '📞',
           description: '妈妈打电话问你吃了没有，嘱咐你注意身体。',
-          energyCost: 0,
-          forceEvent: true,
+          cost: 0,
+          autoResolve: true,
           choices: [
             { text: '耐心聊一会', effects: { happiness: 5, social: 3 }, modifyBond: { id: 'mother', intimacy: 10 } },
             { text: '太忙了，说两句就挂了', effects: { happiness: -3 }, modifyBond: { id: 'mother', intimacy: -5 } }
@@ -175,8 +175,8 @@ const Bonds = {
           name: '孩子回来了',
           icon: '🏠',
           description: '孩子趁假期回来看你了。',
-          energyCost: 0,
-          forceEvent: true,
+          cost: 0,
+          autoResolve: true,
           choices: [
             { text: '做一桌好菜', effects: { happiness: 10, social: 5 }, modifyBond: { id: 'child', intimacy: 10 } },
             { text: '一起出去走走', effects: { happiness: 8, health: 3 }, modifyBond: { id: 'child', intimacy: 8 } }
@@ -190,7 +190,7 @@ const Bonds = {
           name: '感情危机',
           icon: '💔',
           description: '你和爱人之间的距离越来越远...',
-          energyCost: 1,
+          cost: 1,
           choices: [
             { text: '认真谈一次', effects: { happiness: -3, social: 3 }, modifyBond: { id: card.bondId, intimacy: 15 } },
             { text: '先这样吧', effects: { happiness: -5 }, modifyBond: { id: card.bondId, intimacy: -10 } }

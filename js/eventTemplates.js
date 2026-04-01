@@ -32,12 +32,13 @@ const EVENT_TEMPLATES = {
 // │  icon          string     Emoji 图标       │
 // │  description   string|fn  事件描述         │
 // │  ageRange      [min,max]  触发年龄区间     │
-// │  energyCost    number     精力消耗(0-3)    │
+// │  cost          number|{}|[] 消耗: 0-3或{energy:2}或[{energy:2},{}]  │
+// │  costMaxRound  number     最大执行回合数(数组模式) │
 // │  probability   0~1        出现概率         │
+// │  autoResolve   boolean    是否自动结算(无需选择) │
 // │  choices       Choice[]   选项列表         │
 // │                                           │
 // │  === 可选：行为 ===                        │
-// │  forceEvent    boolean    强制事件(不可跳过)│
 // │  repeatable    boolean    可重复触发        │
 // │                                           │
 // │  === 可选：前置条件（全部满足才出现）===    │
@@ -87,7 +88,9 @@ const EVENT_TEMPLATES = {
 // │  removeBond  string(bondId)                │
 // │  addDream    {id,name,icon,difficulty}      │
 // │  addResource {id,name,icon,value}          │
-// │  addStatus   {id,name,icon,desc,duration}  │
+// │  addStatus   {id,name,icon,desc,duration,  │
+// │               costRounds, costMaxRound,     │
+// │               costPerTurn, gainPerTurn}     │
 // │  newCards     []  (保留字段，目前未用)      │
 // │                                           │
 // └───────────────────────────────────────────┘
@@ -110,7 +113,7 @@ SIMPLE: {
   icon: '📋',
   description: 'TODO 事件描述文字。',
   ageRange: [0, 80],        // TODO 适用年龄
-  energyCost: 1,             // TODO 精力消耗 0-3
+  cost: 1,             // TODO 精力消耗 0-3
   probability: 0.5,          // TODO 出现概率 0-1
   choices: [
     { text: 'TODO 积极选项', effects: { happiness: 5 } },
@@ -122,17 +125,15 @@ SIMPLE: {
 // 二、强制事件 — Forced Event
 // ============================================================
 // 适用：人生必经关卡（出生、上学、高考、退休）
-// 特点：forceEvent:true, 玩家无法跳过
-// 注意：energyCost 通常为 0 的强制事件会自动弹出
+// 注意：cost 通常为 0 的强制事件会自动弹出
 FORCED: {
   id: 'TODO_forced_id',
   name: 'TODO 强制事件名',
   icon: '⚠️',
   description: 'TODO 无法回避的人生节点。',
   ageRange: [18, 18],        // TODO 精确年龄用 [N, N]
-  energyCost: 0,             // 0 = 自动弹出; >0 = 需手动点击
+  cost: 0,             // 0 = 自动弹出; >0 = 需手动点击
   probability: 1.0,          // 强制事件一般 1.0
-  forceEvent: true,
   choices: [
     { text: 'TODO 选择A', effects: { knowledge: 10 }, setFlag: 'TODO_flag_a' },
     { text: 'TODO 选择B', effects: { creativity: 10 }, setFlag: 'TODO_flag_b' },
@@ -152,7 +153,7 @@ RISK: {
   icon: '🎲',
   description: 'TODO 有风险的事件描述。',
   ageRange: [18, 50],
-  energyCost: 2,
+  cost: 2,
   probability: 0.5,
   choices: [
     {
@@ -187,7 +188,7 @@ BOND_CREATE: {
   icon: '💕',
   description: 'TODO 建立关系的描述。',
   ageRange: [14, 35],
-  energyCost: 2,
+  cost: 2,
   probability: 0.5,
   requirements: { social: 20 },  // [可选] 属性门槛
   choices: [
@@ -215,7 +216,7 @@ BOND_MODIFY: {
   icon: '💔',
   description: 'TODO 关系发生变化的描述。',
   ageRange: [20, 60],
-  energyCost: 1,
+  cost: 1,
   probability: 0.5,
   requireBonds: ['lover'],       // [可选] 必须有此羁绊
   choices: [
@@ -248,7 +249,7 @@ DREAM: {
   icon: '🌟',
   description: 'TODO 梦想萌发的描述。',
   ageRange: [10, 40],
-  energyCost: 1,
+  cost: 1,
   probability: 0.5,
   choices: [
     {
@@ -275,7 +276,7 @@ RESOURCE: {
   icon: '🎓',
   description: 'TODO 获得资源的描述。',
   ageRange: [18, 30],
-  energyCost: 2,
+  cost: 2,
   probability: 0.7,
   choices: [
     {
@@ -304,9 +305,8 @@ STATUS: {
   icon: '😰',
   description: 'TODO 状态变化的描述。',
   ageRange: [10, 70],
-  energyCost: 0,
+  cost: 0,
   probability: 0.3,
-  forceEvent: true,
   choices: [
     {
       text: 'TODO 获得负面状态',
@@ -336,7 +336,7 @@ CHAIN: {
   icon: '🔗',
   description: 'TODO 由之前选择引发的后续。',
   ageRange: [25, 40],
-  energyCost: 2,
+  cost: 2,
   probability: 0.7,
   // — 前置条件 —
   requireFlags: ['TODO_previous_flag'],     // 必须有（之前选过X）
@@ -374,7 +374,7 @@ DYNAMIC: {
     return 'TODO 默认描述...';
   },
   ageRange: [30, 50],
-  energyCost: 1,
+  cost: 1,
   probability: 0.5,
   choices: [
     { text: 'TODO 选项A', effects: { happiness: 5 } },
@@ -404,7 +404,7 @@ CONDITIONAL: {
   icon: '🔒',
   description: 'TODO 根据状态出现不同选择。',
   ageRange: [20, 60],
-  energyCost: 1,
+  cost: 1,
   probability: 0.5,
   choices: [
     {
@@ -442,9 +442,8 @@ MEMORY: {
     return 'TODO 通用回忆...';
   },
   ageRange: [60, 78],
-  energyCost: 0,
+  cost: 0,
   probability: 0.5,
-  forceEvent: true,
   minExperience: 50,           // [可选] 需要足够阅历
   choices: [
     { text: 'TODO 释然', effects: { happiness: 10 } },
@@ -472,9 +471,8 @@ FULL: {
     return 'TODO 默认描述';
   },
   ageRange: [18, 50],
-  energyCost: 3,
+  cost: 3,
   probability: 0.8,
-  forceEvent: true,
   // repeatable: false,
 
   // 前置条件

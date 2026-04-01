@@ -86,6 +86,55 @@ const UI = {
     }
   },
 
+  // Show auto-resolve event confirmation modal
+  showAutoResolveConfirm(card, onConfirm) {
+    const modal = document.getElementById('choice-modal');
+
+    const displayName = typeof card.name === 'function' ? card.name(GameState) : card.name;
+    const displayDesc = typeof card.description === 'function' ? card.description(GameState) : card.description;
+
+    document.getElementById('choice-title').textContent = `${card.icon} ${displayName}`;
+    document.getElementById('choice-description').textContent = displayDesc;
+
+    const btnContainer = document.getElementById('choice-buttons');
+    btnContainer.innerHTML = '';
+
+    // 显示自动执行的选项
+    const choice = card.choices[0];
+    const choiceText = choice ? choice.text : '确定';
+    const effectsHtml = choice && choice.effects ? Utils.formatEffects(choice.effects) : '';
+
+    btnContainer.innerHTML = `
+      <div style="text-align:center; padding: 10px;">
+        <div style="color:#666; margin-bottom:15px;">事件将自动结算</div>
+        <div style="margin-bottom:15px;">${effectsHtml || '无属性变化'}</div>
+      </div>
+    `;
+
+    // 确认按钮
+    const confirmBtn = document.createElement('button');
+    confirmBtn.className = 'choice-btn';
+    confirmBtn.innerHTML = `<div class="choice-text">确定</div>`;
+    confirmBtn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      if (onConfirm) onConfirm();
+    });
+    btnContainer.appendChild(confirmBtn);
+
+    // 取消按钮
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'choice-btn';
+    cancelBtn.innerHTML = '<div class="choice-text">取消</div>';
+    cancelBtn.style.borderColor = '#e74c3c';
+    cancelBtn.addEventListener('click', () => {
+      this.discardEvent(card);
+      modal.classList.add('hidden');
+    });
+    btnContainer.appendChild(cancelBtn);
+
+    modal.classList.remove('hidden');
+  },
+
   // Show event choice modal
   showEventChoice(card) {
     const modal = document.getElementById('choice-modal');
@@ -111,6 +160,9 @@ const UI = {
       visibleChoices.push({ text: '顺其自然', effects: {}, newCards: [] });
     }
 
+    // 计算当前回合的消耗
+    const currentCost = this.getCurrentCost(card);
+
     visibleChoices.forEach((choice, i) => {
       const btn = document.createElement('button');
       btn.className = 'choice-btn';
@@ -126,7 +178,7 @@ const UI = {
       btn.innerHTML = `
         <div class="choice-text">${choice.text}</div>
         <div class="choice-effects">${effectsHtml}</div>
-        ${card.energyCost > 0 ? `<div class="choice-effects">消耗 ⚡${card.energyCost} 精力</div>` : ''}
+        ${currentCost ? `<div class="choice-effects">消耗 ${this.formatCost(currentCost)}</div>` : ''}
       `;
 
       btn.addEventListener('click', () => {
@@ -135,38 +187,94 @@ const UI = {
       });
 
       // Check if can afford
-      if (card.energyCost > GameState.energy && card.energyCost > 0) {
+      if (!this.canAffordCost(currentCost)) {
         btn.disabled = true;
         btn.style.opacity = '0.5';
-        btn.title = '精力不足';
+        btn.title = '资源不足';
       }
 
       btnContainer.appendChild(btn);
     });
 
-    // Cancel button (if not forced)
-    if (!card.forceEvent) {
-      const cancelBtn = document.createElement('button');
-      cancelBtn.className = 'choice-btn';
-      cancelBtn.innerHTML = '<div class="choice-text">放弃这个事件</div>';
-      cancelBtn.style.borderColor = '#e74c3c';
-      cancelBtn.addEventListener('click', () => {
-        this.discardEvent(card);
-        modal.classList.add('hidden');
-      });
-      btnContainer.appendChild(cancelBtn);
-    }
+    // Cancel button (所有事件都可以放弃)
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'choice-btn';
+    cancelBtn.innerHTML = '<div class="choice-text">放弃这个事件</div>';
+    cancelBtn.style.borderColor = '#e74c3c';
+    cancelBtn.addEventListener('click', () => {
+      this.discardEvent(card);
+      modal.classList.add('hidden');
+    });
+    btnContainer.appendChild(cancelBtn);
 
     modal.classList.remove('hidden');
   },
 
+  // 获取当前回合的消耗
+  getCurrentCost(card) {
+    if (!card.cost) return null;
+    if (Array.isArray(card.cost)) {
+      // 数组模式：按回合执行
+      if (card.currentCostRound === undefined) card.currentCostRound = 0;
+      const roundIndex = Math.min(card.currentCostRound, card.cost.length - 1);
+      const costThisRound = card.cost[roundIndex];
+      // 如果 costMaxRound 设置了且当前回合已超过，不再消耗
+      if (card.costMaxRound !== undefined && card.costMaxRound !== null) {
+        if (card.currentCostRound >= card.costMaxRound) return null;
+      }
+      return costThisRound;
+    }
+    // 对象模式：直接消耗
+    return card.cost;
+  },
+
+  // 判断是否能负担消耗
+  canAffordCost(cost) {
+    if (!cost) return true;
+    for (const [resource, amount] of Object.entries(cost)) {
+      if (resource === 'energy') {
+        if (GameState.energy < amount) return false;
+      }
+      // 其他资源暂时忽略，属性可以扣到负数
+    }
+    return true;
+  },
+
+  // 格式化消耗显示
+  formatCost(cost) {
+    if (!cost) return '';
+    const labels = {
+      energy: '⚡精力',
+      knowledge: '📚知识',
+      creativity: '🎨创造力',
+      wealth: '💰财富',
+      health: '❤️健康',
+      social: '👥社交',
+      happiness: '😊幸福'
+    };
+    return Object.entries(cost)
+      .map(([k, v]) => `${labels[k] || k}:${v}`)
+      .join(', ');
+  },
+
   // Execute a choice
   executeChoice(card, choice) {
-    // Spend energy
-    if (card.energyCost > 0) {
-      if (!GameState.spendEnergy(card.energyCost)) {
-        Utils.notify('精力不足！', 'negative');
-        return;
+    // Spend cost (支持数组模式和对象模式)
+    const cost = this.getCurrentCost(card);
+    if (cost) {
+      for (const [resource, amount] of Object.entries(cost)) {
+        if (resource === 'energy') {
+          if (!GameState.spendEnergy(amount)) {
+            Utils.notify('精力不足！', 'negative');
+            return;
+          }
+        } else {
+          GameState.modifyResource(resource, -amount);
+        }
+      }
+      // 如果是数组模式，更新当前回合
+      if (Array.isArray(card.cost)) {
+        card.currentCostRound = (card.currentCostRound || 0) + 1;
       }
     }
 
@@ -256,7 +364,12 @@ const UI = {
     // Add status (regardless of risk)
     if (choice.addStatus) {
       const s = choice.addStatus;
-      Cards.addStatus(s.id, s.name, s.icon, s.desc, s.duration);
+      Cards.addStatus(s.id, s.name, s.icon, s.desc, s.duration, {
+        costPerTurn: s.costPerTurn,
+        gainPerTurn: s.gainPerTurn,
+        costRounds: s.costRounds,
+        costMaxRound: s.costMaxRound
+      });
     }
 
     // Modify bond
@@ -288,10 +401,6 @@ const UI = {
 
   // Discard an event
   discardEvent(card) {
-    if (card.forceEvent) {
-      Utils.notify('这个事件无法拒绝！', 'negative');
-      return;
-    }
     GameState.eventCards = GameState.eventCards.filter(c => c.id !== card.id);
     const el = document.querySelector(`[data-card-id="${card.id}"]`);
     if (el) {
